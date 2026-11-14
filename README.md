@@ -1,3 +1,13 @@
+# SELinux Inspector
+
+**Expose. Explore. Explain.**
+
+SELinux Inspector is a read-only SELinux inspector with status/context views, policy inventories, recent-denial scanning, file-context checking and optional ephemeral privileged inspection through a narrow helper.
+
+Current release: **0.0.11**
+
+Repository: <https://github.com/linspectacles/selinux-inspector>
+
 <p align="center">
   <a href="https://github.com/brunonlinespace/brunonlinespace/blob/main/linspectacles/selinux-inspector.png">
     <img
@@ -8,27 +18,18 @@
   </a>
 </p>
 
-# SELinux Inspector
-
-**Expose. Explore. Explain.**
-
-SELinux Inspector is a read-only SELinux inspector with status/context views, policy inventories, recent-denial scanning and optional ephemeral privileged inspection through a narrow helper.
-
-Current release: **0.0.11**
-
-Repository: <https://github.com/linspectacles/selinux-inspector>
-
 ## What SELinux Inspector is
 
 SELinux Inspector answers a focused question: **what SELinux state, policy-facing metadata and contexts are visible, and where does privileged read-only access reveal additional information?**
 
-It keeps acquisition and interpretation close to the Linux interfaces actually used by the applet. When a source is unavailable, restricted, or does not report a field, the README does not imply that the applet can manufacture the missing information.
+The applet reports information available from its documented Linux sources. Data that is unavailable, restricted, or not reported by those sources remains explicitly unavailable rather than being inferred.
 
 ## Highlights
 
-- **Status...** dialog with SELinux status.
+- **Status...** dialog with SELinux status plus a separate **File Context Check**.
 - Views for **Booleans**, **Process Contexts**, **Recent Denials**, **Policy Modules**, **Permissive Domains**, **Users & Logins**, **Port Contexts** and **File Context Rules**.
 - Recent Denials remains explicit scan-only rather than being collected automatically.
+- File Context Check compares the selected path's actual context with the policy-expected context using native SELinux tools.
 - Separate **Privileged Inspection...** window; the normal applet pages never switch themselves to elevated collection.
 - Fixed helper can perform only declared read-only inspection operations after explicit authorization.
 - **Comparison Report...** records actual paired ordinary/helper query results that were acquired, rather than theoretical capability claims.
@@ -39,6 +40,7 @@ It keeps acquisition and interpretation close to the Linux interfaces actually u
 - `getsebool -a` and optional `semanage boolean -l`.
 - `ps -e -o label= -o pid= -o user= -o comm=`.
 - `ausearch -m AVC,USER_AVC -ts recent -i` for Recent Denials.
+- `ls -Zd -- <path>` and `matchpathcon -n <path>` for File Context Check.
 - `semodule` and `semanage` read-only listing commands for policy modules, permissive domains, users/logins, ports and file-context rules.
 
 The applet uses those sources according to the acquisition paths implemented in this release. Optional tools or privileged helpers only affect the views/actions that explicitly use them; they are not treated as silent substitutes for unrelated sources.
@@ -69,9 +71,19 @@ python -m pip install PyQt6
 python3 linspectacles_selinux_inspector/standalone.py
 ```
 
-Linux commands, procfs/sysfs interfaces, system services, or optional helpers mentioned in **Data sources and acquisition** are applet-specific runtime inputs. A missing optional source is handled by the applet's existing availability/error path; it is not replaced here with an invented dependency or capability.
+Linux commands, procfs/sysfs interfaces, system services, or optional helpers mentioned in **Data sources and acquisition** are applet-specific runtime inputs. Data that is unavailable, restricted, or not reported by those sources remains explicitly unavailable rather than being inferred.
 
 No RPM installation instructions are included in this README.
+
+## LinSpectacles Hub
+
+This applet can run independently, but it can also be installed and used inside **[LinSpectacles Hub](https://github.com/linspectacles/linspectacles-hub)**.
+
+LinSpectacles Hub is the optional workbench for the LinSpectacles applet family. It provides shared applet discovery, navigation and management while each inspector remains independently runnable.
+
+To install a portable or user applet through the Hub, open **Configuration... → Applets** and add the applet ZIP. Once discovered, the applet can be enabled and opened from the Hub navigation.
+
+System-installed applets are discovered by the Hub from its system applet store and remain managed by the system package manager.
 
 ## Source layout and LinSpectacles integration
 
@@ -101,7 +113,7 @@ linspectacles_selinux_inspector/
         └── linspectacles-selinux-helper
 ```
 
-`applet.json` supplies the LinSpectacles applet identity and entrypoint metadata. `standalone.py` launches the applet directly, while the package's applet factory provides the host-loadable LinSpectacles integration used by the source.
+`applet.json` defines the applet's LinSpectacles identity and integration metadata. `standalone.py` provides direct standalone launching, while the applet entrypoint allows the same inspector to run inside LinSpectacles Hub.
 
 ## Configuration
 
@@ -118,6 +130,7 @@ GNU General Public License v3.0 or later. See [`LICENSE`](LICENSE).
 ## Links
 
 - LinSpectacles organisation: <https://github.com/linspectacles/>
+- LinSpectacles Hub: <https://github.com/linspectacles/linspectacles-hub>
 - Repository: <https://github.com/linspectacles/selinux-inspector>
 - Issues: <https://github.com/linspectacles/selinux-inspector/issues>
 
