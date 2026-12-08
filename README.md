@@ -9,16 +9,16 @@ Current release: **0.0.11**
 Repository: <https://github.com/linspectacles/selinux-inspector>
 
 <p align="center">
-  <a href="https://github.com/brunonlinespace/brunonlinespace/blob/main/linspectacles/selinux-inspector.png">
+  <a href="https://github.com/linspectacles/linspectacles/blob/main/screenshots/applets/selinux-inspector.png">
     <img
-      src="https://raw.githubusercontent.com/brunonlinespace/brunonlinespace/main/linspectacles/selinux-inspector.png"
+      src="https://raw.githubusercontent.com/linspectacles/linspectacles/main/screenshots/applets/selinux-inspector.png"
       alt="SELinux Inspector screenshot"
       width="900"
     >
   </a>
 </p>
 
-## What SELinux Inspector is
+## Overview
 
 SELinux Inspector answers a focused question: **what SELinux state, policy-facing metadata and contexts are visible, and where does privileged read-only access reveal additional information?**
 
@@ -43,17 +43,28 @@ The applet reports information available from its documented Linux sources. Data
 - `ls -Zd -- <path>` and `matchpathcon -n <path>` for File Context Check.
 - `semodule` and `semanage` read-only listing commands for policy modules, permissive domains, users/logins, ports and file-context rules.
 
-The applet uses those sources according to the acquisition paths implemented in this release. Optional tools or privileged helpers only affect the views/actions that explicitly use them; they are not treated as silent substitutes for unrelated sources.
+Optional tools and privileged helper operations affect only the documented views and queries that use them; they are not silent substitutes for unrelated sources.
 
 ## Interface
 
 SELinux Inspector follows the LinSpectacles inventory + **Metadata Details** pattern where applicable: an acquired inventory remains separate from the details for the selected record, and search/filter controls operate on the data the applet has actually collected.
 
-The applet's **Options** surface provides the presentation/source/about controls implemented by this release, together with export controls where present in the source. Applet-specific actions remain explicit rather than being folded into background collection.
+**Options** provides **Appearance**, **Sources**, **Export**, and **About**.
 
 ## Read-only and scope boundaries
 
 SELinux Inspector does not run `setenforce`, `setsebool`, policy-changing `semanage` commands, `chcon`, `restorecon`, module install/remove operations or other SELinux mutations. Closing the privileged window ends the helper process; the GUI itself is not run as root.
+
+## Useful keyboard shortcuts
+
+| Command | Shortcut |
+| --- | --- |
+| Show / hide Metadata Details | `F3` |
+| Toggle Horizontal / Vertical details | `Ctrl+L` |
+| Refresh active inventory | `Shift+F5` |
+| Options (ordinary interface only) | `Ctrl+/` |
+
+In the separate Privileged Inspection window, `F3` toggles Metadata Details, `Ctrl+L` changes its layout and `Shift+F5` refreshes the active inventory when available.
 
 ## Running from source
 
@@ -64,16 +75,14 @@ The supplied source is directly runnable on Linux. The Python-side requirements 
 
 Create a local virtual environment if you do not already have the required Python packages in the environment you want to use:
 
+The standalone launcher imports the `linspectacles_selinux_inspector` package. If your extracted source folder has a different name (for example, `selinux-inspector-main` after downloading from GitHub), rename it to `linspectacles_selinux_inspector` first. Run the following commands from its parent directory:
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install PyQt6
 python3 linspectacles_selinux_inspector/standalone.py
 ```
-
-Linux commands, procfs/sysfs interfaces, system services, or optional helpers mentioned in **Data sources and acquisition** are applet-specific runtime inputs. Data that is unavailable, restricted, or not reported by those sources remains explicitly unavailable rather than being inferred.
-
-No RPM installation instructions are included in this README.
 
 ## LinSpectacles Hub
 
@@ -93,9 +102,9 @@ The applet source is contained in:
 linspectacles_selinux_inspector/
 ├── __init__.py
 ├── applet.json
-├── standalone.py
 ├── LICENSE
 ├── README.md
+├── standalone.py
 └── selinux_inspector/
     ├── __init__.py
     ├── _support.py
@@ -103,11 +112,11 @@ linspectacles_selinux_inspector/
     ├── deep_pages.py
     ├── icon.png
     ├── privilege.py
+    ├── PRIVILEGED-HELPER-CONTRACT-v1.md
+    ├── PRIVILEGED.md
     ├── privileged_deep_pages.py
     ├── privileged_pages.py
     ├── privileged_window.py
-    ├── PRIVILEGED.md
-    ├── PRIVILEGED-HELPER-CONTRACT-v1.md
     └── privileged/
         ├── install-helper.sh
         └── linspectacles-selinux-helper
@@ -117,11 +126,9 @@ linspectacles_selinux_inspector/
 
 ## Configuration
 
-Presentation and inspection preferences are persisted only through the settings mechanisms already implemented by the applet. Persisted UI state does not grant the applet permission to modify the inspected Linux subsystem.
+SELinux Inspector saves Metadata Details visibility and layout, and whether to show the confirmation when ending privileged access.
 
-## Scope
-
-SELinux Inspector is intentionally specialist. Related Linux information that belongs to another LinSpectacles subsystem remains outside this applet rather than being inferred or duplicated here.
+Persisted UI state does not grant the applet permission to modify the inspected Linux subsystem.
 
 ## License
 
@@ -131,6 +138,7 @@ GNU General Public License v3.0 or later. See [`LICENSE`](LICENSE).
 
 - LinSpectacles organisation: <https://github.com/linspectacles/>
 - LinSpectacles Hub: <https://github.com/linspectacles/linspectacles-hub>
+- LinSpectacles Fedora COPR: <https://copr.fedorainfracloud.org/coprs/brunonlinespace/linspectacles/>
 - Repository: <https://github.com/linspectacles/selinux-inspector>
 - Issues: <https://github.com/linspectacles/selinux-inspector/issues>
 
